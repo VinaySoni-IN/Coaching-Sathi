@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="banner.png" alt="The Sathi ecosystem — Coaching Sathi and Collection Sathi side by side" width="100%">
+  <img src="banner.png" alt="Coaching Sathi banner: attendance management, fees and accounts, student management, hub links and resources, invoices and reports" width="100%">
 </p>
 
 # The Sathi ecosystem
@@ -77,10 +77,11 @@ Both are MIT licensed and maintained by [Vinay Soni](https://github.com/VinaySon
 
 ## Artwork in this folder
 
-| File | Where it comes from |
+| File | What it is |
 | --- | --- |
-| `banner.png` | Composed here from the two real app icons on each app's accent colour, 1600 × 460. Regenerate with `python3 docs/ecosystem/make_banner.py` (Pillow + the two OFL fonts, listed in the script). |
+| `banner.png` | The Coaching Sathi banner used at the top of this page and of the README: 1600 × 640, supplied artwork showing the five things the app actually does — attendance, fees and accounts, students, Hub links and resources, invoices and reports. Quantised to 270 KB so the README still loads fast on 3G. |
 | `coaching-sathi-icon.png` | This repo's own `public/apple-touch-icon-v15.png`, copied unchanged. |
 | `collection-sathi-icon.png` | Collection Sathi's `icon-192.png`, copied unchanged from that repository. |
 
-Neither icon is redrawn or recoloured — the banner shows the artwork people actually install.
+Neither icon is redrawn or recoloured, and the banner is the project's own artwork rather than a mock-up of
+screens that do not exist.

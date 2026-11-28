@@ -150,14 +150,19 @@ describe('Open source packaging (OS)', () => {
     const banner = 'docs/ecosystem/banner.png'
     expect(has(banner), banner).toBe(true)
     const size = pngColourType(banner)
-    expect(`${size.width}x${size.height}`, 'a wide banner, not a square').toBe('1600x460')
+    expect(`${size.width}x${size.height}`, 'a wide banner, not a square').toBe('1600x640')
     expect(readme).toContain(banner)
     expect(doc).toContain('src="banner.png"')
-    // The banner is assembled from the shipped artwork, and the script that does it is in the repo.
+    // A README is read on a phone: the banner must stay light even though it is full-width artwork.
+    const bytes = readFileSync(resolve(process.cwd(), banner)).length
+    expect(bytes, `${banner} is ${Math.round(bytes / 1024)} KB`).toBeLessThan(400 * 1024)
+    // Every icon is the artwork its own project ships, copied unchanged — never a redraw.
     expect(readFileSync('docs/ecosystem/coaching-sathi-icon.png').equals(readFileSync('public/apple-touch-icon-v15.png')),
       'the Coaching Sathi icon is this repo\'s own artwork, copied unchanged').toBe(true)
-    expect(has('docs/ecosystem/make_banner.py'), 'the banner can be regenerated').toBe(true)
-    expect(read('docs/ecosystem/make_banner.py')).toContain('banner.png')
+    expect(pngColourType('docs/ecosystem/collection-sathi-icon.png').width, 'Collection Sathi ships 192px').toBe(192)
+    // The banner advertises only what the app does; the page says where the artwork came from.
+    expect(doc).toContain('## Artwork in this folder')
+    expect(doc).toContain('banner.png')
   })
 })
 
