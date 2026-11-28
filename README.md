@@ -127,7 +127,7 @@ Cloud features need a Supabase project:
 
 ## The Sathi ecosystem
 
-<img src="docs/ecosystem/banner.png" alt="The Sathi ecosystem — Coaching Sathi and Collection Sathi side by side" width="100%">
+<img src="docs/ecosystem/banner.png" alt="Coaching Sathi banner: attendance management, fees and accounts, student management, hub links and resources, invoices and reports" width="100%">
 
 Coaching Sathi has a sister app for money that is collected, not billed: **[Collection Sathi](https://github.com/VinaySoni-IN/Collection-Sathi)**
 tracks group collections — chanda, festival funds, class collections — with Cash + UPI, rounds, UPI
@@ -158,9 +158,8 @@ flowchart LR
 ```
 
 The two apps share no data and no account; they share a rule — **the phone is the database, and nothing
-uploads itself.** The full comparison, the app icons and the banner above live in
-[`docs/ecosystem.md`](docs/ecosystem.md) and its [`docs/ecosystem/`](docs/ecosystem/) folder, including the
-script that regenerates the banner from both apps' real icons.
+uploads itself.** The full comparison, both launcher icons and the banner above live in
+[`docs/ecosystem.md`](docs/ecosystem.md) and its [`docs/ecosystem/`](docs/ecosystem/) folder.
 
 ## Project layout
 
