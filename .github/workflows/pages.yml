@@ -20,7 +20,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.deployment-retry.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -60,5 +60,18 @@ jobs:
           done
           echo "::error::The github-pages artifact never became visible to the API in 3 minutes."
           exit 1
+      # Even with the artifact listed, deploy-pages re-reads its own metadata and has failed twice
+      # (run 46178529577) with "No artifacts named github-pages were found" while the artifact was
+      # there. One retry converts that race into a green deploy instead of a red commit on main.
       - id: deployment
         uses: actions/deploy-pages@v5
+        continue-on-error: true
+      - name: Retry the Pages deploy once
+        if: steps.deployment.outcome == 'failure'
+        id: deployment-retry
+        uses: actions/deploy-pages@v5
+      - name: Fail the job if Pages could not deploy twice
+        if: steps.deployment.outcome == 'failure' && steps.deployment-retry.outcome == 'failure'
+        run: |
+          echo "::error::Pages refused the deploy twice; see the two deploy-pages steps above."
+          exit 1
