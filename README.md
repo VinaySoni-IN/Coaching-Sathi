@@ -3,17 +3,14 @@
 An offline-first, installable PWA for small coaching centres in India: swipe to mark attendance, track
 monthly fees, take payments, send WhatsApp messages to parents, export reports to Excel, and publish a
 read-only **Student Hub** for the class.
+It is built for a phone, not a dashboard. One teacher, one hand, 40 students, a 3G connection and a
+laptop that is never opened. Everything a class needs works with the screen locked in a pocket: the data
+lives on the device, and nothing uploads itself.
 
 [![CI](https://github.com/VinaySoni-IN/Coaching-Sathi/actions/workflows/ci.yml/badge.svg)](https://github.com/VinaySoni-IN/Coaching-Sathi/actions/workflows/ci.yml)
 [![Deploy GitHub Pages](https://github.com/VinaySoni-IN/Coaching-Sathi/actions/workflows/pages.yml/badge.svg)](https://github.com/VinaySoni-IN/Coaching-Sathi/actions/workflows/pages.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-00a884.svg)](LICENSE)
 [![Installable PWA](https://img.shields.io/badge/PWA-installable-5a4ff3.svg)](public/manifest.webmanifest)
-
-**[Open the app](https://vinaysoni-in.github.io/Coaching-Sathi/)** · **[Student Portal](https://vinaysoni-in.github.io/Coaching-Sathi/student-hub/)**
-
-It is built for a phone, not a dashboard. One teacher, one hand, 40 students, a 3G connection and a
-laptop that is never opened. Everything a class needs works with the screen locked in a pocket: the data
-lives on the device, and nothing uploads itself.
 
 ## Two apps, one class
 
