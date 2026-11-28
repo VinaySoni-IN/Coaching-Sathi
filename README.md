@@ -7,6 +7,10 @@ It is built for a phone, not a dashboard. One teacher, one hand, 40 students, a 
 laptop that is never opened. Everything a class needs works with the screen locked in a pocket: the data
 lives on the device, and nothing uploads itself.
 
+<p align="center">
+  <a href="https://vinaysoni-in.github.io/Coaching-Sathi/"><img src="docs/apps/open-app.png" alt="Open Coaching Sathi" height="56"></a>
+</p>
+
 [![CI](https://github.com/VinaySoni-IN/Coaching-Sathi/actions/workflows/ci.yml/badge.svg)](https://github.com/VinaySoni-IN/Coaching-Sathi/actions/workflows/ci.yml)
 [![Deploy GitHub Pages](https://github.com/VinaySoni-IN/Coaching-Sathi/actions/workflows/pages.yml/badge.svg)](https://github.com/VinaySoni-IN/Coaching-Sathi/actions/workflows/pages.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-00a884.svg)](LICENSE)

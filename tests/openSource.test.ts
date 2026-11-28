@@ -158,6 +158,17 @@ describe('Open source packaging (OS)', () => {
     expect(doc).toContain('src="apps/banner.png"')
     expect(doc).toContain('## Artwork in `docs/apps/`')
 
+    // One green call to action, between the intro and the build badges, pointing at the live app.
+    expect(readme, 'a green "Open Coaching Sathi" button').toMatch(
+      /<a href="https:\/\/vinaysoni-in\.github\.io\/Coaching-Sathi\/"><img src="docs\/apps\/open-app\.png" alt="Open Coaching Sathi" height="\d+">/,
+    )
+    const button = 'docs/apps/open-app.png'
+    expect(has(button), button).toBe(true)
+    expect(pngColourType(button).colourType, `${button} is a transparent PNG`).toBe(6)
+    const cta = readme.indexOf(button)
+    expect(cta, 'the call to action comes after the intro').toBeGreaterThan(readme.indexOf('nothing uploads itself.'))
+    expect(cta, 'and before the first build badge').toBeLessThan(readme.indexOf('[![CI]'))
+
     // Read order: the two apps come first, the repo map second, then the screenshots prove it.
     const order = ['## Two apps, one class', '## Project layout', '## Screenshots', '## Features', '## Privacy and security', '## License']
     const positions = order.map((heading) => readme.indexOf(heading))
@@ -187,7 +198,7 @@ describe('Open source packaging (OS)', () => {
     // Nothing else's icon is left lying around in the docs either.
     for (const file of readdirSync('docs/apps')) {
       if (!file.endsWith('.png')) continue
-      const allowed = ['banner.png', 'teacher-app-icon.png', 'student-hub-icon.png']
+      const allowed = ['banner.png', 'teacher-app-icon.png', 'student-hub-icon.png', 'open-app.png']
       expect(allowed, `docs/apps/${file} is one of this project's own assets`).toContain(file)
     }
   })

@@ -62,5 +62,6 @@ installs the other.
 | `banner.png` | The project banner used at the top of this page and of the README: 1600 × 640, quantised to 270 KB so the README still opens on 3G |
 | `teacher-app-icon.png` | `public/icon-192-v15.png`, copied unchanged — the icon the Teacher App installs with |
 | `student-hub-icon.png` | `public/student-icon-192-v15.png`, copied unchanged — the icon the Student Hub installs with |
+| `open-app.png` | The green **Open Coaching Sathi** button in the README (white label on the app's own emerald, drawn chevron, not a typed glyph). Rendered at 2× and displayed at 56 px high. |
 
 Neither icon is redrawn or recoloured: they are the same files the two apps use for their Home Screen icons.
