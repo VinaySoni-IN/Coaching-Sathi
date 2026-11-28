@@ -1,0 +1,104 @@
+name: Android APK
+
+# Builds the installable Android app out of the same web bundle the PWA ships: `vite build` → `cap sync`
+# → Gradle. Every run keeps the APK as an artifact; a `v*` tag publishes it on the release page, and a
+# push to `main` refreshes a rolling "latest" pre-release so the download link never rots.
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - run: npm ci
+
+      - run: npm run build
+
+      # --copy-only is not enough: plugins and the generated config also have to land in the native
+      # project, and this is the step that would fail loudly if the web build ever stopped producing dist.
+      - name: Copy the web bundle into the Android project
+        run: npx cap sync android
+
+      - name: Unpack the signing key (optional)
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "${ANDROID_KEYSTORE_BASE64}" ]; then
+            printf '%s' "${ANDROID_KEYSTORE_BASE64}" | base64 -d > "$RUNNER_TEMP/coaching-sathi.jks"
+            echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/coaching-sathi.jks" >> "$GITHUB_ENV"
+            echo "Signing with the project release key."
+          else
+            echo "::notice::ANDROID_KEYSTORE_BASE64 is not set — signing with the Android debug key. The APK installs fine but cannot be updated through Google Play."
+          fi
+
+      - name: Build the release APK
+        working-directory: android
+        env:
+          ANDROID_VERSION_CODE: ${{ github.run_number }}
+          ANDROID_VERSION_NAME: ${{ github.ref_type == 'tag' && github.ref_name || '1.0.0' }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: ./gradlew --no-daemon assembleRelease
+
+      - name: Name the APK for sharing
+        run: |
+          mkdir -p out
+          cp android/app/build/outputs/apk/release/app-release.apk "out/Coaching Sathi.apk"
+          ls -lh "out/Coaching Sathi.apk"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Coaching-Sathi-apk
+          path: out/Coaching Sathi.apk
+          retention-days: 90
+
+      # A tag is a deliberate release: the APK becomes a permanent asset of that version.
+      - name: Attach the APK to the tag release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1; then
+            gh release upload "${GITHUB_REF_NAME}" "out/Coaching Sathi.apk" --clobber
+          else
+            gh release create "${GITHUB_REF_NAME}" "out/Coaching Sathi.apk" \
+              --title "Coaching Sathi ${GITHUB_REF_NAME}" \
+              --notes "Android build of Coaching Sathi, generated from tag ${GITHUB_REF_NAME}. Download the APK below and open it on the phone; Android will ask once for permission to install an app from this source."
+          fi
+
+      # main keeps one rolling pre-release, so "the latest APK" is always one stable URL away.
+      - name: Refresh the rolling latest build
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view latest >/dev/null 2>&1 || gh release create latest \
+            --title "Latest build" \
+            --prerelease \
+            --notes "The most recent APK built from \`main\`. Install it on the phone, or use the browser version at https://vinaysoni-in.github.io/Coaching-Sathi/."
+          gh release upload latest "out/Coaching Sathi.apk" --clobber

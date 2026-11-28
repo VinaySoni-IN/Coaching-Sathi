@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The mark's own backdrop colour, so an adaptive icon never flashes white around the artwork. -->
+    <color name="ic_launcher_background">#0B0B0C</color>
+</resources>
