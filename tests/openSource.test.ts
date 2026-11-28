@@ -167,7 +167,9 @@ describe('Open source packaging (OS)', () => {
     expect(pngColourType(button).colourType, `${button} is a transparent PNG`).toBe(6)
     const cta = readme.indexOf(button)
     expect(cta, 'the call to action comes after the intro').toBeGreaterThan(readme.indexOf('nothing uploads itself.'))
-    expect(cta, 'and before the first build badge').toBeLessThan(readme.indexOf('[![CI]'))
+    // It sits under the build badges, so the status row stays the first thing after the pitch.
+    expect(cta, 'just below the last build badge').toBeGreaterThan(readme.indexOf('[![Installable PWA]'))
+    expect(cta, 'and above the first section').toBeLessThan(readme.indexOf('## Two apps, one class'))
 
     // Read order: the two apps come first, the repo map second, then the screenshots prove it.
     const order = ['## Two apps, one class', '## Project layout', '## Screenshots', '## Features', '## Privacy and security', '## License']
