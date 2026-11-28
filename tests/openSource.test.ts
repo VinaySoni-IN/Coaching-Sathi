@@ -157,6 +157,16 @@ describe('Open source packaging (OS)', () => {
     expect(bytes, `${banner} is ${Math.round(bytes / 1024)} KB`).toBeLessThan(400 * 1024)
     expect(doc).toContain('src="apps/banner.png"')
     expect(doc).toContain('## Artwork in `docs/apps/`')
+
+    // Read order: the two apps come first, the repo map second, then the screenshots prove it.
+    const order = ['## Two apps, one class', '## Project layout', '## Screenshots', '## Features', '## Privacy and security', '## License']
+    const positions = order.map((heading) => readme.indexOf(heading))
+    expect(positions.every((at) => at >= 0), 'every top-level section is present').toBe(true)
+    for (let i = 1; i < positions.length; i += 1) {
+      expect(positions[i - 1], `${order[i - 1]} comes before ${order[i]}`).toBeLessThan(positions[i])
+    }
+    // Nothing but the title and the intro sits above the two apps.
+    expect(readme.slice(0, positions[0])).not.toMatch(/\n## /)
   })
 
   it('OS-07 this repo advertises its own two apps and nobody else\'s', () => {

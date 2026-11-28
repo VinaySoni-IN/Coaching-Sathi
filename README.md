@@ -15,6 +15,61 @@ It is built for a phone, not a dashboard. One teacher, one hand, 40 students, a 
 laptop that is never opened. Everything a class needs works with the screen locked in a pocket: the data
 lives on the device, and nothing uploads itself.
 
+## Two apps, one class
+
+<img src="docs/apps/banner.png" alt="Coaching Sathi banner: attendance management, fees and accounts, student management, hub links and resources, invoices and reports" width="100%">
+
+This repository installs **two separate Home Screen apps** — the teacher's private app and the student's
+read-only **Student Hub**. Different icon, different install, one workspace behind them.
+
+| <img src="docs/apps/teacher-app-icon.png" width="24" alt="Coaching Sathi teacher app icon"> **Coaching Sathi** | <img src="docs/apps/student-hub-icon.png" width="24" alt="Coaching Sathi Student Hub icon"> **Student Hub** |
+| --- | --- |
+| The teacher's app: batches, swipe attendance, fees, receipts, invoices, reports, Hub links and note uploads. Installed from [the app](https://vinaysoni-in.github.io/Coaching-Sathi/) | The student's portal: today's class with a countdown, the upcoming class, and the notes shared for that one batch. Installed from a personal magic link — [see it live](https://vinaysoni-in.github.io/Coaching-Sathi/student-hub/) |
+
+```mermaid
+flowchart LR
+    T(["Teacher's phone<br/>Coaching Sathi"])
+    H(["Student's phone<br/>Student Hub"])
+
+    T -->|"attendance · fees · invoices<br/>live in localStorage"| L[("This device")]
+    T -->|"publishes class + notes"| DB[("Supabase<br/>optional")]
+    T -->|"one magic link per student"| H
+    DB -->|"read-only, that batch only"| H
+    T -->|"invoice or reminder"| WA(["WhatsApp to parent"])
+```
+
+The teacher's phone is the database; the cloud exists only because the teacher asked for it, and a student
+only ever sees the batch their own link was issued for. Icons, the flow and the install steps for both apps
+are in [`docs/apps.md`](docs/apps.md) and its [`docs/apps/`](docs/apps/) folder.
+
+## Project layout
+
+```
+src/
+  App.tsx            shell, routing between pages, all the confirm/toast orchestration
+  components/        screens, bottom sheets, BackupMenu and StudentHubManager
+  lib/
+    store.ts         persisted state + useAttendance hook
+    studentHub.ts    meeting duration, batch folders and notes helpers for the Teacher App
+    sanitize.ts      trim/control-strip/escaping for all Teacher App text inputs
+    ledger.ts        fee steps, marks, derivation/sanitising of saved state
+    accounts.ts      statements, outstanding, ageing
+    payments.ts      receipts, allocation, discounts, charges, reversals
+    report.ts        invoice/report rendering + xlsx export
+    wa.ts            WhatsApp templates and link building
+    auth.ts          Supabase teacher accounts and sessions
+    cloud.ts         lazy Supabase client + friendly error messages
+    cloudBackup.ts   explicit snapshot upload / fetch / local overwrite
+    launch.ts        home-screen shortcuts, protocol links, opened backups, share sheet
+    money.ts, phone.ts, email.ts, backup.ts, photo.ts, …
+public/              manifest, app icons + favicon, install screenshots, service worker
+student-hub/         standalone Student Portal: index.html, styles.css, portal.js, sanitize.js,
+                     config.json, vendor/supabase.js
+supabase/            SQL migrations: tables, the notes view, storage policies, RLS
+tests/               Vitest suites (unit + component + E2E-style flows)
+docs/                screenshots, security audit, manifest audit notes (pwa.md), apps.md, Student Hub notes
+```
+
 ## Screenshots
 
 Every shot is the real app at phone width (390 × 844 @2x), signed in with the app's own **sample
@@ -124,61 +179,6 @@ Cloud features need a Supabase project:
   A test (`tests/security.test.ts`) now fails the build if a login reappears in the docs.
 - Found something? Please report it privately — see [`SECURITY.md`](SECURITY.md). Never open a public
   issue containing a login, a magic link or a student's data.
-
-## Two apps, one class
-
-<img src="docs/apps/banner.png" alt="Coaching Sathi banner: attendance management, fees and accounts, student management, hub links and resources, invoices and reports" width="100%">
-
-This repository installs **two separate Home Screen apps** — the teacher's private app and the student's
-read-only **Student Hub**. Different icon, different install, one workspace behind them.
-
-| <img src="docs/apps/teacher-app-icon.png" width="24" alt="Coaching Sathi teacher app icon"> **Coaching Sathi** | <img src="docs/apps/student-hub-icon.png" width="24" alt="Coaching Sathi Student Hub icon"> **Student Hub** |
-| --- | --- |
-| The teacher's app: batches, swipe attendance, fees, receipts, invoices, reports, Hub links and note uploads. Installed from [the app](https://vinaysoni-in.github.io/Coaching-Sathi/) | The student's portal: today's class with a countdown, the upcoming class, and the notes shared for that one batch. Installed from a personal magic link — [see it live](https://vinaysoni-in.github.io/Coaching-Sathi/student-hub/) |
-
-```mermaid
-flowchart LR
-    T(["Teacher's phone<br/>Coaching Sathi"])
-    H(["Student's phone<br/>Student Hub"])
-
-    T -->|"attendance · fees · invoices<br/>live in localStorage"| L[("This device")]
-    T -->|"publishes class + notes"| DB[("Supabase<br/>optional")]
-    T -->|"one magic link per student"| H
-    DB -->|"read-only, that batch only"| H
-    T -->|"invoice or reminder"| WA(["WhatsApp to parent"])
-```
-
-The teacher's phone is the database; the cloud exists only because the teacher asked for it, and a student
-only ever sees the batch their own link was issued for. Icons, the flow and the install steps for both apps
-are in [`docs/apps.md`](docs/apps.md) and its [`docs/apps/`](docs/apps/) folder.
-
-## Project layout
-
-```
-src/
-  App.tsx            shell, routing between pages, all the confirm/toast orchestration
-  components/        screens, bottom sheets, BackupMenu and StudentHubManager
-  lib/
-    store.ts         persisted state + useAttendance hook
-    studentHub.ts    meeting duration, batch folders and notes helpers for the Teacher App
-    sanitize.ts      trim/control-strip/escaping for all Teacher App text inputs
-    ledger.ts        fee steps, marks, derivation/sanitising of saved state
-    accounts.ts      statements, outstanding, ageing
-    payments.ts      receipts, allocation, discounts, charges, reversals
-    report.ts        invoice/report rendering + xlsx export
-    wa.ts            WhatsApp templates and link building
-    auth.ts          Supabase teacher accounts and sessions
-    cloud.ts         lazy Supabase client + friendly error messages
-    cloudBackup.ts   explicit snapshot upload / fetch / local overwrite
-    launch.ts        home-screen shortcuts, protocol links, opened backups, share sheet
-    money.ts, phone.ts, email.ts, backup.ts, photo.ts, …
-public/              manifest, app icons + favicon, install screenshots, service worker
-student-hub/         standalone Student Portal: index.html, styles.css, portal.js, sanitize.js,
-                     config.json, vendor/supabase.js
-supabase/            SQL migrations: tables, the notes view, storage policies, RLS
-tests/               Vitest suites (unit + component + E2E-style flows)
-docs/                screenshots, security audit, manifest audit notes (pwa.md), apps.md, Student Hub notes
-```
 
 ## Notes
 
