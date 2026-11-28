@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import zlib from 'node:zlib'
 import { resolve } from 'node:path'
 
@@ -111,59 +111,77 @@ describe('Open source packaging (OS)', () => {
     }
   })
 
-  it('OS-06 the sister app is linked from the README, with a flowchart that renders on GitHub', () => {
+  it('OS-06 the README and docs/apps.md describe this repo\'s two apps, with their real icons', () => {
     const readme = read('README.md')
-    expect(readme).toContain('## The Sathi ecosystem')
-    expect(readme).toContain('https://github.com/VinaySoni-IN/Collection-Sathi')
-    expect(readme).toContain('https://vinaysoni-in.github.io/Collection-Sathi/')
-    expect(readme).toContain('(docs/ecosystem.md)')
+    expect(readme).toContain('## Two apps, one class')
+    expect(readme).toContain('docs/apps/banner.png')
+    expect(readme).toContain('docs/apps/teacher-app-icon.png')
+    expect(readme).toContain('docs/apps/student-hub-icon.png')
+    expect(readme).toContain('(docs/apps.md)')
 
-    // The diagram is a real mermaid block, not a picture of one, and the README's own flow is closed.
+    // The diagram is a real mermaid block, and it is about the two apps this repo actually ships.
     const block = readme.match(/```mermaid\n([\s\S]*?)```/)
     expect(block, 'README has a mermaid flowchart').toBeTruthy()
     const diagram = (block as RegExpMatchArray)[1]
     expect(diagram).toContain('flowchart LR')
     expect(diagram).toContain('Coaching Sathi')
-    expect(diagram).toContain('Collection Sathi')
     expect(diagram).toContain('Student Hub')
+    expect(diagram).toContain('magic link')
 
     // The long-form page ships, carries the same diagram, and every relative link in it resolves.
-    const doc = read('docs/ecosystem.md')
+    const doc = read('docs/apps.md')
     expect(doc).toContain('```mermaid')
     expect(doc).toContain('flowchart LR')
-    expect(doc).toContain('https://github.com/VinaySoni-IN/Collection-Sathi/releases/latest')
     for (const link of Array.from(doc.matchAll(/\]\((?!https?:|#)([^)]+)\)/g)).map((m) => m[1])) {
-      expect(has(link), `docs/ecosystem.md links ${link}`).toBe(true)
+      expect(has(resolve(process.cwd(), 'docs', link)) || has(link), `docs/apps.md links ${link}`).toBe(true)
     }
 
-    // Both apps show up as their own icon, and the page leads with a real wide banner.
-    for (const icon of ['coaching-sathi-icon.png', 'collection-sathi-icon.png']) {
-      const path = `docs/ecosystem/${icon}`
-      expect(has(path), path).toBe(true)
-      // Transparent corners: the same artwork the launchers install, not a screenshot of a square.
-      expect(pngColourType(path).colourType, path).toBe(6)
-      expect(doc, `${icon} is shown in the page`).toContain(`src="${icon}"`)
+    // Both Home Screen icons are the files the two apps install with, copied unchanged.
+    const icons: [string, string][] = [
+      ['docs/apps/teacher-app-icon.png', 'public/icon-192-v15.png'],
+      ['docs/apps/student-hub-icon.png', 'public/student-icon-192-v15.png'],
+    ]
+    for (const [shown, shipped] of icons) {
+      expect(has(shown), shown).toBe(true)
+      expect(pngColourType(shown).colourType, `${shown} keeps its transparent corners`).toBe(6)
+      expect(readFileSync(shown).equals(readFileSync(shipped)), `${shown} is ${shipped}`).toBe(true)
+      expect(doc, `${shown} is shown in the page`).toContain(`src="apps/${shown.split('/').pop()}"`)
     }
-    expect(readme).toContain('docs/ecosystem/coaching-sathi-icon.png')
-    expect(readme).toContain('docs/ecosystem/collection-sathi-icon.png')
 
-    const banner = 'docs/ecosystem/banner.png'
+    // The banner is the project's artwork, wide, and light enough to open a README on 3G.
+    const banner = 'docs/apps/banner.png'
     expect(has(banner), banner).toBe(true)
     const size = pngColourType(banner)
     expect(`${size.width}x${size.height}`, 'a wide banner, not a square').toBe('1600x640')
-    expect(readme).toContain(banner)
-    expect(doc).toContain('src="banner.png"')
-    // A README is read on a phone: the banner must stay light even though it is full-width artwork.
     const bytes = readFileSync(resolve(process.cwd(), banner)).length
     expect(bytes, `${banner} is ${Math.round(bytes / 1024)} KB`).toBeLessThan(400 * 1024)
-    // Every icon is the artwork its own project ships, copied unchanged — never a redraw.
-    expect(readFileSync('docs/ecosystem/coaching-sathi-icon.png').equals(readFileSync('public/apple-touch-icon-v15.png')),
-      'the Coaching Sathi icon is this repo\'s own artwork, copied unchanged').toBe(true)
-    expect(pngColourType('docs/ecosystem/collection-sathi-icon.png').width, 'Collection Sathi ships 192px').toBe(192)
-    // The banner advertises only what the app does; the page says where the artwork came from.
-    expect(doc).toContain('## Artwork in this folder')
-    expect(doc).toContain('banner.png')
+    expect(doc).toContain('src="apps/banner.png"')
+    expect(doc).toContain('## Artwork in `docs/apps/`')
   })
+
+  it('OS-07 this repo advertises its own two apps and nobody else\'s', () => {
+    // The two installable apps here are the Teacher App and the Student Hub. A README that also markets a
+    // different project confuses a visitor about what they are installing, so the branding stays scoped.
+    const markdown = [
+      'README.md',
+      'CONTRIBUTING.md',
+      'CODE_OF_CONDUCT.md',
+      'SECURITY.md',
+      '.github/PULL_REQUEST_TEMPLATE.md',
+      ...readdirSync('docs').filter((n) => n.endsWith('.md')).map((n) => `docs/${n}`),
+    ]
+    for (const file of markdown) {
+      const text = read(file)
+      expect(text, file).not.toMatch(/collection[- ]sathi/i)
+    }
+    // Nothing else's icon is left lying around in the docs either.
+    for (const file of readdirSync('docs/apps')) {
+      if (!file.endsWith('.png')) continue
+      const allowed = ['banner.png', 'teacher-app-icon.png', 'student-hub-icon.png']
+      expect(allowed, `docs/apps/${file} is one of this project's own assets`).toContain(file)
+    }
+  })
+
 })
 
 describe('Installable PWA (PWA)', () => {

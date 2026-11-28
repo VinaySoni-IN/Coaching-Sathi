@@ -125,41 +125,32 @@ Cloud features need a Supabase project:
 - Found something? Please report it privately — see [`SECURITY.md`](SECURITY.md). Never open a public
   issue containing a login, a magic link or a student's data.
 
-## The Sathi ecosystem
+## Two apps, one class
 
-<img src="docs/ecosystem/banner.png" alt="Coaching Sathi banner: attendance management, fees and accounts, student management, hub links and resources, invoices and reports" width="100%">
+<img src="docs/apps/banner.png" alt="Coaching Sathi banner: attendance management, fees and accounts, student management, hub links and resources, invoices and reports" width="100%">
 
-Coaching Sathi has a sister app for money that is collected, not billed: **[Collection Sathi](https://github.com/VinaySoni-IN/Collection-Sathi)**
-tracks group collections — chanda, festival funds, class collections — with Cash + UPI, rounds, UPI
-verification, payment-proof images and a printable PDF report. It has no account and no server: everything
-stays on the device, exactly like this app.
+This repository installs **two separate Home Screen apps** — the teacher's private app and the student's
+read-only **Student Hub**. Different icon, different install, one workspace behind them.
 
-| | <img src="docs/ecosystem/coaching-sathi-icon.png" width="24" alt="Coaching Sathi app icon"> **Coaching Sathi** (this repo) | <img src="docs/ecosystem/collection-sathi-icon.png" width="24" alt="Collection Sathi app icon"> **[Collection Sathi](https://github.com/VinaySoni-IN/Collection-Sathi)** |
-| --- | --- | --- |
-| Question it answers | Was Aarav in class, and has he paid November? | How much has this round collected, and who is still unverified? |
-| Records | Attendance, per-student monthly fees, receipts, invoices | Per-person Cash/UPI entries, rounds, summaries, proof images |
-| Leaves the phone | The read-only Student Hub (optional), plus WhatsApp messages you send | Nothing |
-| Run it | [Teacher app](https://vinaysoni-in.github.io/Coaching-Sathi/) · [Student Hub](https://vinaysoni-in.github.io/Coaching-Sathi/student-hub/) | [Web app](https://vinaysoni-in.github.io/Collection-Sathi/) · [APK](https://github.com/VinaySoni-IN/Collection-Sathi/releases/latest) |
+| <img src="docs/apps/teacher-app-icon.png" width="24" alt="Coaching Sathi teacher app icon"> **Coaching Sathi** | <img src="docs/apps/student-hub-icon.png" width="24" alt="Coaching Sathi Student Hub icon"> **Student Hub** |
+| --- | --- |
+| The teacher's app: batches, swipe attendance, fees, receipts, invoices, reports, Hub links and note uploads. Installed from [the app](https://vinaysoni-in.github.io/Coaching-Sathi/) | The student's portal: today's class with a countdown, the upcoming class, and the notes shared for that one batch. Installed from a personal magic link — [see it live](https://vinaysoni-in.github.io/Coaching-Sathi/student-hub/) |
 
 ```mermaid
 flowchart LR
-    T(["Teacher's phone"])
+    T(["Teacher's phone<br/>Coaching Sathi"])
+    H(["Student's phone<br/>Student Hub"])
 
-    T --> CS["<b>Coaching Sathi</b><br/>attendance · fees · hub links · reports"]
-    T --> CO["<b>Collection Sathi</b><br/>collections · rounds · invoice · PDF"]
-
-    CS -->|"one magic link per student"| HUB(["Student Hub PWA<br/>live class · notes"])
-    CS -->|"invoice image"| WA(["WhatsApp to parent"])
-    CO -->|"invoice or PDF report"| WA
-
-    CS -.->|"stays on the device"| DEV[("localStorage")]
-    CO -.->|"stays on the device"| DEV
-    HUB -.->|"read-only, by batch"| DB[("Supabase<br/>optional")]
+    T -->|"attendance · fees · invoices<br/>live in localStorage"| L[("This device")]
+    T -->|"publishes class + notes"| DB[("Supabase<br/>optional")]
+    T -->|"one magic link per student"| H
+    DB -->|"read-only, that batch only"| H
+    T -->|"invoice or reminder"| WA(["WhatsApp to parent"])
 ```
 
-The two apps share no data and no account; they share a rule — **the phone is the database, and nothing
-uploads itself.** The full comparison, both launcher icons and the banner above live in
-[`docs/ecosystem.md`](docs/ecosystem.md) and its [`docs/ecosystem/`](docs/ecosystem/) folder.
+The teacher's phone is the database; the cloud exists only because the teacher asked for it, and a student
+only ever sees the batch their own link was issued for. Icons, the flow and the install steps for both apps
+are in [`docs/apps.md`](docs/apps.md) and its [`docs/apps/`](docs/apps/) folder.
 
 ## Project layout
 
@@ -186,7 +177,7 @@ student-hub/         standalone Student Portal: index.html, styles.css, portal.j
                      config.json, vendor/supabase.js
 supabase/            SQL migrations: tables, the notes view, storage policies, RLS
 tests/               Vitest suites (unit + component + E2E-style flows)
-docs/                screenshots, security audit, manifest audit notes (pwa.md), ecosystem.md, Student Hub notes
+docs/                screenshots, security audit, manifest audit notes (pwa.md), apps.md, Student Hub notes
 ```
 
 ## Notes
