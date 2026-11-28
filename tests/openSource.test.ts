@@ -135,6 +135,29 @@ describe('Open source packaging (OS)', () => {
     for (const link of Array.from(doc.matchAll(/\]\((?!https?:|#)([^)]+)\)/g)).map((m) => m[1])) {
       expect(has(link), `docs/ecosystem.md links ${link}`).toBe(true)
     }
+
+    // Both apps show up as their own icon, and the page leads with a real wide banner.
+    for (const icon of ['coaching-sathi-icon.png', 'collection-sathi-icon.png']) {
+      const path = `docs/ecosystem/${icon}`
+      expect(has(path), path).toBe(true)
+      // Transparent corners: the same artwork the launchers install, not a screenshot of a square.
+      expect(pngColourType(path).colourType, path).toBe(6)
+      expect(doc, `${icon} is shown in the page`).toContain(`src="${icon}"`)
+    }
+    expect(readme).toContain('docs/ecosystem/coaching-sathi-icon.png')
+    expect(readme).toContain('docs/ecosystem/collection-sathi-icon.png')
+
+    const banner = 'docs/ecosystem/banner.png'
+    expect(has(banner), banner).toBe(true)
+    const size = pngColourType(banner)
+    expect(`${size.width}x${size.height}`, 'a wide banner, not a square').toBe('1600x460')
+    expect(readme).toContain(banner)
+    expect(doc).toContain('src="banner.png"')
+    // The banner is assembled from the shipped artwork, and the script that does it is in the repo.
+    expect(readFileSync('docs/ecosystem/coaching-sathi-icon.png').equals(readFileSync('public/apple-touch-icon-v15.png')),
+      'the Coaching Sathi icon is this repo\'s own artwork, copied unchanged').toBe(true)
+    expect(has('docs/ecosystem/make_banner.py'), 'the banner can be regenerated').toBe(true)
+    expect(read('docs/ecosystem/make_banner.py')).toContain('banner.png')
   })
 })
 

@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="banner.png" alt="The Sathi ecosystem — Coaching Sathi and Collection Sathi side by side" width="100%">
+</p>
+
 # The Sathi ecosystem
 
 Two small, local-first apps for people who run a class or a collection on one phone. They are separate
@@ -7,9 +11,13 @@ your pocket is the database, and nothing uploads itself.**
 [![Coaching Sathi](https://img.shields.io/badge/Coaching%20Sathi-live-00a884?style=flat-square)](https://vinaysoni-in.github.io/Coaching-Sathi/)
 [![Collection Sathi](https://img.shields.io/badge/Collection%20Sathi-live-B87517?style=flat-square)](https://vinaysoni-in.github.io/Collection-Sathi/)
 
+| <img src="coaching-sathi-icon.png" width="64" alt="Coaching Sathi app icon"> | <img src="collection-sathi-icon.png" width="64" alt="Collection Sathi app icon"> |
+| --- | --- |
+| **Coaching Sathi** — [app](https://vinaysoni-in.github.io/Coaching-Sathi/) · [Student Hub](https://vinaysoni-in.github.io/Coaching-Sathi/student-hub/) · [source](https://github.com/VinaySoni-IN/Coaching-Sathi) | **Collection Sathi** — [app](https://vinaysoni-in.github.io/Collection-Sathi/) · [APK](https://github.com/VinaySoni-IN/Collection-Sathi/releases/latest) · [source](https://github.com/VinaySoni-IN/Collection-Sathi) |
+
 ## Where each app stops
 
-| | **Coaching Sathi** | **Collection Sathi** |
+| | <img src="coaching-sathi-icon.png" width="24" alt="Coaching Sathi app icon"> **Coaching Sathi** | <img src="collection-sathi-icon.png" width="24" alt="Collection Sathi app icon"> **Collection Sathi** |
 | --- | --- | --- |
 | Built for | A coaching class: one teacher, batches of students, monthly fees | A group fund: chanda, festival or class collections, many payers, several rounds |
 | Records | Attendance, per-student monthly fees, part payments, adjustments, charges | Cash + UPI entries per person, verification state, proof images, multiple rounds |
@@ -66,3 +74,13 @@ Read it as three lanes:
 | **Collection Sathi** | [VinaySoni-IN/Collection-Sathi](https://github.com/VinaySoni-IN/Collection-Sathi) | [Web app](https://vinaysoni-in.github.io/Collection-Sathi/) · [APK](https://github.com/VinaySoni-IN/Collection-Sathi/releases/latest) | Single-file HTML/CSS/JS, no build step, MIT |
 
 Both are MIT licensed and maintained by [Vinay Soni](https://github.com/VinaySoni-IN).
+
+## Artwork in this folder
+
+| File | Where it comes from |
+| --- | --- |
+| `banner.png` | Composed here from the two real app icons on each app's accent colour, 1600 × 460. Regenerate with `python3 docs/ecosystem/make_banner.py` (Pillow + the two OFL fonts, listed in the script). |
+| `coaching-sathi-icon.png` | This repo's own `public/apple-touch-icon-v15.png`, copied unchanged. |
+| `collection-sathi-icon.png` | Collection Sathi's `icon-192.png`, copied unchanged from that repository. |
+
+Neither icon is redrawn or recoloured — the banner shows the artwork people actually install.

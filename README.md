@@ -127,12 +127,14 @@ Cloud features need a Supabase project:
 
 ## The Sathi ecosystem
 
+<img src="docs/ecosystem/banner.png" alt="The Sathi ecosystem — Coaching Sathi and Collection Sathi side by side" width="100%">
+
 Coaching Sathi has a sister app for money that is collected, not billed: **[Collection Sathi](https://github.com/VinaySoni-IN/Collection-Sathi)**
 tracks group collections — chanda, festival funds, class collections — with Cash + UPI, rounds, UPI
 verification, payment-proof images and a printable PDF report. It has no account and no server: everything
 stays on the device, exactly like this app.
 
-| | **Coaching Sathi** (this repo) | **[Collection Sathi](https://github.com/VinaySoni-IN/Collection-Sathi)** |
+| | <img src="docs/ecosystem/coaching-sathi-icon.png" width="24" alt="Coaching Sathi app icon"> **Coaching Sathi** (this repo) | <img src="docs/ecosystem/collection-sathi-icon.png" width="24" alt="Collection Sathi app icon"> **[Collection Sathi](https://github.com/VinaySoni-IN/Collection-Sathi)** |
 | --- | --- | --- |
 | Question it answers | Was Aarav in class, and has he paid November? | How much has this round collected, and who is still unverified? |
 | Records | Attendance, per-student monthly fees, receipts, invoices | Per-person Cash/UPI entries, rounds, summaries, proof images |
@@ -156,8 +158,9 @@ flowchart LR
 ```
 
 The two apps share no data and no account; they share a rule — **the phone is the database, and nothing
-uploads itself.** The full comparison, including where each app deliberately stops, is in
-[`docs/ecosystem.md`](docs/ecosystem.md).
+uploads itself.** The full comparison, the app icons and the banner above live in
+[`docs/ecosystem.md`](docs/ecosystem.md) and its [`docs/ecosystem/`](docs/ecosystem/) folder, including the
+script that regenerates the banner from both apps' real icons.
 
 ## Project layout
 
