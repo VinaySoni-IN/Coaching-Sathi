@@ -11,6 +11,8 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@capacitor/android": "^7.6.11",
+    "@capacitor/core": "^7.6.11",
     "@supabase/supabase-js": "^2.119.0",
     "@tailwindcss/vite": "^4.2.1",
     "framer-motion": "^12.35.0",
@@ -23,6 +25,7 @@
     "xlsx": "^0.18.5"
   },
   "devDependencies": {
+    "@capacitor/cli": "^7.6.11",
     "@eslint/js": "^9.39.1",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/react": "^16.3.3",

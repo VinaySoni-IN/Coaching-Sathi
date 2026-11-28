@@ -40,6 +40,10 @@ The teacher's phone is the database; the cloud exists only because the teacher a
 only ever sees the batch their own link was issued for. Icons, the flow and the install steps for both apps
 are in [`docs/apps.md`](docs/apps.md) and its [`docs/apps/`](docs/apps/) folder.
 
+The same bundle also ships as an Android app for phones where installing a PWA is awkward: download
+**`Coaching Sathi.apk`** from [the latest release](https://github.com/VinaySoni-IN/Coaching-Sathi/releases/latest)
+and open it on the phone. [`docs/android.md`](docs/android.md) covers how that build is made and signed.
+
 ## Project layout
 
 ```

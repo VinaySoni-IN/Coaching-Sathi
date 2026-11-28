@@ -41,3 +41,8 @@ icons-preview*.png
 /backups/*.bundle
 /backups/*-tree.tar.gz
 /backups/*-HEAD.txt
+
+# Android signing material — never commit a keystore or its passwords.
+*.jks
+*.keystore
+/android/local.properties
