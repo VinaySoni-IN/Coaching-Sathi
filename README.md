@@ -40,10 +40,6 @@ The teacher's phone is the database; the cloud exists only because the teacher a
 only ever sees the batch their own link was issued for. Icons, the flow and the install steps for both apps
 are in [`docs/apps.md`](docs/apps.md) and its [`docs/apps/`](docs/apps/) folder.
 
-The same bundle also ships as an Android app for phones where installing a PWA is awkward: download
-**`Coaching Sathi.apk`** from [the latest release](https://github.com/VinaySoni-IN/Coaching-Sathi/releases/latest)
-and open it on the phone. [`docs/android.md`](docs/android.md) covers how that build is made and signed.
-
 ## Project layout
 
 ```
@@ -134,6 +130,42 @@ Supabase, and **no demo login is published here** — creating an account takes 
   restore confirmation, and the Android **share sheet** fills "Add student" from a shared contact.
   Every manifest member, including the four we deliberately leave out, is explained in
   [`docs/pwa.md`](docs/pwa.md) and pinned by `tests/pwa.test.ts`.
+
+## Install as an app
+
+Coaching Sathi installs two ways: from the browser as a PWA, or as an Android APK for a phone where
+"Install app" is buried three menus deep. Same bundle, same promise — own icon, own splash, no address
+bar, and it opens with no connection at all.
+
+| Platform | How |
+| --- | --- |
+| **Android — APK** | **[Download `Coaching Sathi.apk`](https://github.com/VinaySoni-IN/Coaching-Sathi/releases/latest)** — 8.8 MB, Android 6.0+ · build notes in [`docs/android.md`](docs/android.md) |
+| **Android (Chrome / Edge / Samsung Internet)** | Open [the app](https://vinaysoni-in.github.io/Coaching-Sathi/) → ⋮ → **Install app** / **Add to Home screen** |
+| **iPhone / iPad (Safari)** | Open [the app](https://vinaysoni-in.github.io/Coaching-Sathi/) → **Share** → **Add to Home Screen** |
+| **Desktop (Chrome / Edge)** | Open [the app](https://vinaysoni-in.github.io/Coaching-Sathi/) → install icon in the address bar → **Install** |
+| **Student Hub** | A student installs their own portal from the personal link their teacher sends — [how the links work](docs/apps.md) |
+
+What is in place behind those five rows:
+
+- **Manifest** — name and short name, a stable `id`, `start_url` + `scope`, standalone display with a
+  `minimal-ui` fallback, portrait orientation, `en-IN`, theme and background `#0b0b0c`, and three icons
+  (192, 512, maskable 512).
+- **Icons** — 192 px and 512 px for every surface, plus a **maskable** 512 so Android can crop the mark to
+  a circle or squircle without clipping the artwork, and Apple touch icons for iOS.
+- **Install sheet** — six labelled phone screenshots (`public/screenshots/install-*.png`), so Android and
+  Chrome show a real preview of the app instead of an empty card.
+- **Shortcuts** — long-press the installed icon for **Attendance**, **Fees**, **Students** or **Hub**;
+  `web+coachingsathi:` links do the same, opening a `.json` backup goes straight to the restore confirmation,
+  and the Android share sheet fills "Add student" from a shared contact.
+- **Offline** — the service worker (`coachsathi-v30`) precaches the 16-file app shell and serves it in
+  aeroplane mode: navigations network-first, assets stale-while-revalidate, Supabase responses never cached,
+  and old caches deleted on activate so nobody is pinned to the first version they loaded.
+- **Updates** — a deploy lands on the next launch with nothing reloading under a half-marked day.
+- **Android APK** — a Capacitor 7 shell around the same `dist/` build. `INTERNET` is the only permission,
+  `allowBackup` is off, and the bundle travels inside the package, so it works offline from the first
+  launch with no `assetlinks.json` dance. Installing a newer build upgrades in place.
+- **Storage** — the APK and the browser keep **separate** `localStorage`. Move a class across with the
+  app's own Backup & Restore, not by re-typing it.
 
 ## Getting started
 

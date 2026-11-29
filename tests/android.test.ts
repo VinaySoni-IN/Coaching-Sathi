@@ -1,6 +1,10 @@
 import { describe, it, expect } from 'vitest'
-import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
-import { resolve } from 'node:path'
+import { copyFileSync, mkdtempSync, readFileSync, readdirSync, statSync } from 'node:fs'
+import { existsSync } from 'node:fs'
+import { execFileSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
 
 const read = (path: string) => readFileSync(resolve(process.cwd(), path), 'utf8')
 const has = (path: string) => existsSync(resolve(process.cwd(), path))
@@ -101,5 +105,98 @@ describe('Android APK (APK)', () => {
     // The download link is advertised where a visitor actually looks for it.
     expect(read('README.md')).toContain('https://github.com/VinaySoni-IN/Coaching-Sathi/releases/latest')
     expect(read('README.md')).toContain('docs/android.md')
+  })
+
+  it('APK-07 the README tells a visitor how to install on every platform', () => {
+    const readme = read('README.md')
+    const start = readme.indexOf('## Install as an app')
+    expect(start, 'there is an install section').toBeGreaterThan(-1)
+    const section = readme.slice(start, readme.indexOf('\n## ', start + 1))
+
+    // A table first: one row per platform a teacher or student might actually hold.
+    const rows = Array.from(section.matchAll(/^\| \*\*(.+?)\*\* \| (.+?) \|$/gm)).map((m) => [m[1], m[2]])
+    const platforms = rows.map(([platform]) => platform)
+    expect(platforms.some((p) => p.includes('APK'))).toBe(true)
+    expect(platforms.some((p) => p.includes('Android (Chrome'))).toBe(true)
+    expect(platforms.some((p) => p.includes('iPhone'))).toBe(true)
+    expect(platforms.some((p) => p.includes('Desktop'))).toBe(true)
+    expect(platforms.some((p) => p.includes('Student Hub'))).toBe(true)
+
+    // Every row says how, with a link — not a sentence pointing at "the docs".
+    for (const [platform, how] of rows) {
+      expect(how, `${platform} row links somewhere`).toMatch(/\]\(/)
+    }
+    // The APK row carries the download and the two facts a phone asks about: size and Android version.
+    const apk = rows.find(([platform]) => platform.includes('APK'))
+    expect(apk).toBeTruthy()
+    expect(apk as string[]).toBeTruthy()
+    expect((apk as string[])[1]).toContain('https://github.com/VinaySoni-IN/Coaching-Sathi/releases/latest')
+    expect((apk as string[])[1]).toMatch(/\d+(\.\d+)? MB/)
+    expect((apk as string[])[1]).toContain('Android 6.0+')
+    expect((apk as string[])[1]).toContain('docs/android.md')
+
+    // Then the substance: each claim names the file or the version that backs it.
+    for (const claim of [
+      '**Manifest**',
+      '**Icons**',
+      '**Install sheet**',
+      '**Shortcuts**',
+      '**Offline**',
+      'coachsathi-v30',
+      '**Android APK**',
+      'separate** `localStorage`',
+    ]) {
+      expect(section, `the install section explains ${claim}`).toContain(claim)
+    }
+    // And it is a section of the README, not a paragraph buried in Features.
+    expect(readme.indexOf('## Features')).toBeLessThan(start)
+    expect(start).toBeLessThan(readme.indexOf('## Getting started'))
+  })
+
+  it('APK-08 the release page is generated from the APK, not typed by hand', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'apk-notes-'))
+    const apk = join(dir, 'Coaching Sathi.apk')
+    copyFileSync('public/icon-192-v15.png', apk)
+
+    const notes = execFileSync('node', ['android/release-notes.mjs', apk], {
+      encoding: 'utf8',
+      env: {
+        ...process.env,
+        ANDROID_VERSION_NAME: '1.2.3',
+        ANDROID_VERSION_CODE: '412',
+        GITHUB_REF_NAME: 'v1.2.3',
+        GITHUB_SHA: 'a'.repeat(40),
+        BUILD_DATE: '1 January 2027, 10:00 UTC',
+        ANDROID_HOME: '',
+      },
+    })
+
+    // No placeholder can survive: the script fails the build rather than publish one.
+    expect(notes).not.toContain('{{')
+    // The numbers on the page are the numbers of the file on disk.
+    const bytes = statSync(apk).size
+    const sha = createHash('sha256').update(readFileSync(apk)).digest('hex')
+    expect(notes).toContain(bytes.toLocaleString('en-US'))
+    expect(notes).toContain(sha)
+    expect(notes).toContain('versionCode 412')
+    expect(notes).toContain('1.2.3')
+    expect(notes).toContain('`aaaaaaa`')
+    expect(notes).toContain('1 January 2027, 10:00 UTC')
+    // Android levels come from the Gradle project, so the page cannot disagree with the build.
+    expect(notes).toContain('minSdk 23')
+    expect(notes).toContain('targetSdk 35')
+    // The download link points at the tag this build is for.
+    expect(notes).toContain('/releases/download/v1.2.3/Coaching.Sathi.apk')
+    // A signature claim has to be honest about what it does not know.
+    expect(notes).toContain('Android debug key')
+    expect(notes).toContain('not recorded')
+    // Every section a person needs before sideloading an app.
+    for (const heading of ['Release information', 'Download', 'Verify before installing', 'Install', "What is inside", 'Notes']) {
+      expect(notes, `the release page has a ${heading} section`).toContain(heading)
+    }
+    // A build with an unreleasable placeholder must fail loudly, not print a broken page.
+    expect(() =>
+      execFileSync('node', ['android/release-notes.mjs'], { encoding: 'utf8', stdio: 'pipe' }),
+    ).toThrow()
   })
 })
