@@ -57,6 +57,31 @@ Android refuses to install an unsigned APK, so the release build is always signe
 The workflow never invents a key and never writes one into the repository — `*.jks` and `*.keystore` are
 ignored at the root.
 
+## Versions and build numbers
+
+| Ref | `versionName` | `versionCode` |
+| --- | --- | --- |
+| Tag `v1.2.3` | `1.2.3` | commit count |
+| `main` | `1.0.0+<sha>` | commit count |
+
+The version name is derived from the tag, so a release never carries a stray `v` in it (the workflow has to
+check out the full history for the commit count — a shallow clone would number every build `1` and Android
+would then refuse the next install). Because the build number only grows, a newer APK always upgrades an
+older one in place.
+
+## The release page
+
+`android/release-notes.md` is the template and `android/release-notes.mjs` fills it from the APK that was
+just built:
+
+```
+node android/release-notes.mjs "out/Coaching Sathi.apk" > notes.md
+```
+
+Size, SHA-256 and the signer certificate are read off the file rather than typed, minSdk/targetSdk come from
+`variables.gradle`, and the script exits non-zero if a `{{placeholder}}` survives — a release page can never
+disagree with the APK it advertises. `gh release create … --notes-file` publishes the result on a `v*` tag.
+
 ## Where the APK is published
 
 | Trigger | Result |

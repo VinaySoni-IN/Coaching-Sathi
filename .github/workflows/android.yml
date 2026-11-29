@@ -22,6 +22,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          # The build number is the commit count, so the whole history has to be here — a shallow
+          # checkout would number every build "1" and Android would refuse the next install.
+          fetch-depth: 0
 
       - uses: actions/setup-node@v4
         with:
@@ -55,11 +59,20 @@ jobs:
             echo "::notice::ANDROID_KEYSTORE_BASE64 is not set — signing with the Android debug key. The APK installs fine but cannot be updated through Google Play."
           fi
 
+      # A tag names the version (v1.2.3 → 1.2.3). The build number is the commit count, which only ever
+      # grows — so a newer build always installs over an older one, tag or not.
+      - name: Derive the Android version
+        run: |
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
+            echo "ANDROID_VERSION_NAME=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
+          else
+            echo "ANDROID_VERSION_NAME=1.0.0+${GITHUB_SHA:0:7}" >> "$GITHUB_ENV"
+          fi
+          echo "ANDROID_VERSION_CODE=$(git rev-list --count HEAD)" >> "$GITHUB_ENV"
+
       - name: Build the release APK
         working-directory: android
         env:
-          ANDROID_VERSION_CODE: ${{ github.run_number }}
-          ANDROID_VERSION_NAME: ${{ github.ref_type == 'tag' && github.ref_name || '1.0.0' }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
@@ -70,6 +83,11 @@ jobs:
           mkdir -p out
           cp android/app/build/outputs/apk/release/app-release.apk "out/Coaching Sathi.apk"
           ls -lh "out/Coaching Sathi.apk"
+
+      # The release page states facts about this exact file — size, checksum, signer — so they are read off
+      # the APK that was just built rather than typed by hand.
+      - name: Write the release notes
+        run: node android/release-notes.mjs "out/Coaching Sathi.apk" > "$RUNNER_TEMP/notes.md"
 
       - uses: actions/upload-artifact@v4
         with:
@@ -87,8 +105,8 @@ jobs:
             gh release upload "${GITHUB_REF_NAME}" "out/Coaching Sathi.apk" --clobber
           else
             gh release create "${GITHUB_REF_NAME}" "out/Coaching Sathi.apk" \
-              --title "Coaching Sathi ${GITHUB_REF_NAME}" \
-              --notes "Android build of Coaching Sathi, generated from tag ${GITHUB_REF_NAME}. Download the APK below and open it on the phone; Android will ask once for permission to install an app from this source."
+              --title "Coaching Sathi ${ANDROID_VERSION_NAME} — Android APK" \
+              --notes-file "$RUNNER_TEMP/notes.md"
           fi
 
       # main keeps one rolling pre-release, so "the latest APK" is always one stable URL away.
