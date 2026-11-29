@@ -103,6 +103,11 @@ Supabase, and **no demo login is published here** — creating an account takes 
 - **Reminders & messages** — templated WhatsApp messages for presence, absence and fee reminders,
   opened through `wa.me` links (`src/lib/wa.ts`).
 - **Reports** — printable invoices/statements and `.xlsx` export via SheetJS (`src/lib/report.ts`).
+- **Welcome-back backup nudge** — open the app after **6+ hours away** and one popup asks you to back up,
+  with a single animated pill as its only button and a blurred backdrop (`src/components/BackupNudge.tsx`).
+  It asks once per absence, is skipped by tapping anywhere else, only appears when there is something to
+  save and a cloud to save it to, and it starts no timer and makes no request of its own
+  (`src/lib/backupNudge.ts`).
 - **Manual cloud Backup & Restore** — the cloud button beside `+` opens exactly two actions:
   *Upload Backup (Sync to Cloud)* and *Download &amp; Overwrite (Restore Data)*. Each backup is one
   complete, replaceable snapshot tied to the signed-in teacher, guarded by row-level security
